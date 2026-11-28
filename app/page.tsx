@@ -17,6 +17,7 @@ import {
 import { Suspense } from "react";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { RandomAssetShowcase } from "@/components/ui/RandomAssetShowcase";
+import { VisitorStat } from "@/components/ui/VisitorCounter";
 import { db } from "@/lib/db";
 import { cachedQuery } from "@/lib/cache";
 import type { Fighter, Franchise } from "@prisma/client";
@@ -306,7 +307,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
               </a>
             </div>
             {/* Stats reais do banco */}
-            <div className="flex items-center gap-8 border-t border-white/5 pt-6">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-white/5 pt-6">
               {[
                 { value: fighterCount.toString(),   label: "Fighters" },
                 { value: franchiseCount.toString(), label: "Franchises" },
@@ -317,6 +318,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
                   <div className="text-xs uppercase tracking-wider text-slate-500">{s.label}</div>
                 </div>
               ))}
+              <VisitorStat />
             </div>
           </div>
           <div className="flex items-center justify-center">
