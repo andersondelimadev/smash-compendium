@@ -29,6 +29,7 @@ const CONSOLE_ORDER = [
   "Nintendo Switch",
   "PlayStation 1",
   "PlayStation 2",
+  "PlayStation Portable",
   "PlayStation 3",
   "PlayStation 4",
   "Xbox 360",
@@ -49,6 +50,7 @@ const CONSOLE_ICONS: Record<string, string> = {
   "Nintendo Switch": "/assets/consoles/switch.svg",
   "PlayStation 1": "/assets/consoles/ps1.svg?v=2", // ?v=2: o arquivo mudou; navegadores guardam /assets por 7 dias
   "PlayStation 2": "/assets/consoles/ps2.svg",
+  "PlayStation Portable": "/assets/consoles/psp.svg",
   "PlayStation 3": "/assets/consoles/ps3.svg",
   "PlayStation 4": "/assets/consoles/ps4.svg",
   // No Xbox 360 SVG available yet, leave empty or undefined
