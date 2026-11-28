@@ -47,7 +47,7 @@ const CONSOLE_ICONS: Record<string, string> = {
   "Wii": "/assets/consoles/wii.svg",
   "Wii U": "/assets/consoles/wiiu.svg",
   "Nintendo Switch": "/assets/consoles/switch.svg",
-  "PlayStation 1": "/assets/consoles/ps1.svg",
+  "PlayStation 1": "/assets/consoles/ps1.svg?v=2", // ?v=2: o arquivo mudou; navegadores guardam /assets por 7 dias
   "PlayStation 2": "/assets/consoles/ps2.svg",
   "PlayStation 3": "/assets/consoles/ps3.svg",
   "PlayStation 4": "/assets/consoles/ps4.svg",
