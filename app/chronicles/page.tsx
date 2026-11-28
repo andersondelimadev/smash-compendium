@@ -280,15 +280,24 @@ export default async function ChroniclesPage({ searchParams }: Props) {
           <div className="text-center text-vault-muted py-20">Nenhum registro encontrado para este console.</div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
-            {sortedGames.map(game => (
+            {sortedGames.map(game => {
+              const isExclusive = game.titleNtsc === "JP EXCLUSIVE" || game.titleNtsc === "PAL EXCLUSIVE";
+              // Wikis do cartão: jogo lançado nas duas regiões ganha um botão para cada uma
+              const wikis = game.titleNtsc === "JP EXCLUSIVE"
+                ? [{ label: "WIKI JP", url: game.wikiUrlJp ?? game.wikiUrl }]
+                : game.wikiUrlJp
+                  ? [{ label: "WIKI US", url: game.wikiUrl }, { label: "WIKI JP", url: game.wikiUrlJp }]
+                  : [{ label: "WIKI", url: game.wikiUrl }];
+              const coverUrl = wikis.find(w => w.url)?.url ?? undefined;
+              return (
               <div key={game.id} className="flex flex-col group">
 
                 {/* Capa clicável → Wiki */}
                 <a
-                  href={game.wikiUrl ?? undefined}
-                  target={game.wikiUrl ? "_blank" : undefined}
-                  rel={game.wikiUrl ? "noopener noreferrer" : undefined}
-                  className={`relative block aspect-[3/4] w-full bg-gradient-to-br from-slate-800 to-slate-950 border-2 border-vault-border rounded-sm overflow-hidden group-hover:border-vault-accent transition-colors shadow-lg${game.wikiUrl ? " cursor-pointer" : " cursor-default"}`}
+                  href={coverUrl}
+                  target={coverUrl ? "_blank" : undefined}
+                  rel={coverUrl ? "noopener noreferrer" : undefined}
+                  className={`relative block aspect-[3/4] w-full bg-gradient-to-br from-slate-800 to-slate-950 border-2 border-vault-border rounded-sm overflow-hidden group-hover:border-vault-accent transition-colors shadow-lg${coverUrl ? " cursor-pointer" : " cursor-default"}`}
                 >
                   {game.boxArtUrl ? (
                     <FallbackImg
@@ -340,21 +349,24 @@ export default async function ChroniclesPage({ searchParams }: Props) {
                 </a>
 
                 {/* Botões de ação */}
-                <div className="flex gap-1 mt-2 mb-1">
-                  {game.wikiUrl ? (
+                <div className="flex gap-1 mt-2">
+                  {wikis.map(w => w.url ? (
                     <a
-                      href={game.wikiUrl}
+                      key={w.label}
+                      href={w.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="hit-area flex-1 text-center text-[9px] font-mono font-bold uppercase tracking-widest py-1.5 border border-cyan-500/40 text-cyan-400 hover:bg-cyan-400/10 hover:border-cyan-400 transition-colors rounded-sm"
                     >
-                      WIKI
+                      {w.label}
                     </a>
                   ) : (
-                    <span className="flex-1 text-center text-[9px] font-mono font-bold uppercase tracking-widest py-1.5 border border-slate-800 text-slate-700 rounded-sm">
-                      WIKI
+                    <span key={w.label} className="flex-1 text-center text-[9px] font-mono font-bold uppercase tracking-widest py-1.5 border border-slate-800 text-slate-700 rounded-sm">
+                      {w.label}
                     </span>
-                  )}
+                  ))}
+                </div>
+                <div className="flex gap-1 mt-1 mb-1">
                   <span
                     className="flex-1 text-center text-[9px] font-mono font-bold uppercase tracking-widest py-1.5 border border-slate-800/60 text-slate-800 rounded-sm cursor-not-allowed select-none"
                     title="Em breve"
@@ -378,6 +390,7 @@ export default async function ChroniclesPage({ searchParams }: Props) {
                         {game.titleNtsc}
                       </span>
                       <span className="text-base font-mono font-bold text-amber-400 shrink-0 mt-0.5 tracking-wider">
+                        {game.releaseDateJp && <span className="mr-1 text-[9px] text-amber-400/70">US</span>}
                         {game.releaseDateNtsc || "—"}
                       </span>
                     </div>
@@ -390,19 +403,20 @@ export default async function ChroniclesPage({ searchParams }: Props) {
                   )}
                   
                   {/* JP */}
-                  {game.titleJp && (
+                  {(game.titleJp || game.releaseDateJp) && (
                     <div className="flex justify-between items-start gap-2 mt-1">
                       <span className="text-sm text-slate-400 leading-tight">
                         {game.titleJp}
                       </span>
                       <span className="text-sm font-mono font-bold text-slate-400 shrink-0 mt-0.5 tracking-wider">
+                        {game.releaseDateJp && <span className="mr-1 text-[9px] text-slate-500">JP</span>}
                         {game.releaseDateJp || "—"}
                       </span>
                     </div>
                   )}
 
-                  {/* Traduções Exclusivas */}
-                  {(game.titleJpEn || game.titleJpPt) && (
+                  {/* Traduções: só nos exclusivos (nos demais o nome em inglês já está acima) */}
+                  {isExclusive && (game.titleJpEn || game.titleJpPt) && (
                     <div className="flex flex-col gap-0.5 pt-1.5 border-t border-vault-border/40 mt-1">
                       {game.titleJpEn && (
                         <span className="text-[10px] font-medium text-amber-400/80 leading-tight truncate" title={game.titleJpEn}>
@@ -419,7 +433,8 @@ export default async function ChroniclesPage({ searchParams }: Props) {
                 </div>
 
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
