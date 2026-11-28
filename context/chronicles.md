@@ -137,6 +137,15 @@ A página `/chronicles` precisa exibir versões JP e NTSC do mesmo jogo **lado a
 
 ---
 
+## Junção US + JP aplicada (2026-11-28, V00.255–V00.256)
+
+`scripts/admin/merge-chronicle-regions.ts` (simulação por padrão; `--apply` grava backup em `scratch/`) juntou a entrada `JP EXCLUSIVE`/`PAL EXCLUSIVE` com a entrada internacional do mesmo jogo e console: **185 pares** (título japonês igual ou `titleJpEn` igual ao nome US/EU). Fica a internacional, que recebe `titleJp`, `releaseDateJp`, `wikiUrlJp` e `boxArtUrlJp` e herda as ligações; a exclusiva é apagada. Entradas: 1.447 → 1.262. Backup: `scratch/backup-chronicles-juncao-2026-11-28T20-31-03-476Z.json`; lista aplicada em `docs/chronicles-juncao-simulacao.md`.
+
+- **Ficaram para revisão manual (46):** nomes só parecidos, dois candidatos (ex.: Super Mario 64 com a versão de vibração) e nomes iguais de jogos diferentes (os "Pokémon Stadium" japoneses estão um número à frente; "Super Mario USA" não é "Doki Doki Panic" — lista `NEVER` no script).
+- Os demais `JP EXCLUSIVE` (300) seguem com o selo; ainda pode haver jogo lançado fora do Japão com outro nome.
+- Há também entradas internacionais duplicadas entre si (ex.: "New Super Mario Bros." e "New Super Mario Bros. (05/1)"; "Pikmin 2" e uma sem data).
+- O cartão (`app/chronicles/page.tsx`) mostra `WIKI US` + `WIKI JP` quando há `wikiUrlJp`, e rotula as datas com US/JP.
+
 ## Entradas sem wikiUrl (558)
 
 Precisam de `wikiUrl` populada antes de qualquer scraping. Opções:
