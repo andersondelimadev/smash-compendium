@@ -35,7 +35,7 @@ const CONSOLE_ORDER = [
 ];
 
 const CONSOLE_ICONS: Record<string, string> = {
-  "Nintendo Entertainment System": "/assets/consoles/nes.svg",
+  "Nintendo Entertainment System": "/assets/consoles/nes.svg?v=2",
   "Famicom Disk System": "/assets/consoles/famicom.svg",
   "Game Boy": "/assets/consoles/gb.svg",
   "Super Nintendo Entertainment System": "/assets/consoles/snes.svg",
