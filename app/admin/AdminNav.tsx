@@ -6,6 +6,7 @@ import { useState } from "react";
 
 const LINKS = [
   { href: "/admin",              label: "Início" },
+  { href: "/admin/visitors",     label: "Visitantes" },
   { href: "/admin/fighters",     label: "Lutadores" },
   { href: "/admin/collectibles", label: "Colecionáveis" },
   { href: "/admin/chronicles",   label: "Chronicles" },

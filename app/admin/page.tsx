@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 const SECTIONS = [
+  { href: "/admin/visitors",     title: "Visitantes",        desc: "Total de visitantes do site e de onde eles vêm.", accent: true },
   { href: "/admin/fighters",     title: "Lutadores",         desc: "Revisar e aprovar os 90 lutadores.", accent: false },
   { href: "/admin/collectibles", title: "Colecionáveis",     desc: "Troféus, stickers e spirits: ligações e dados.", accent: false },
   { href: "/admin/chronicles",   title: "Chronicles",        desc: "Histórico dos jogos: capas, datas e links.", accent: false },

@@ -257,3 +257,19 @@ model CollectibleChronicleLink {
   @@index([collectibleId])
   @@index([chronicleEntryId])
 }
+
+/// Um navegador que visitou o site. Não guarda IP: o id é aleatório, criado no próprio navegador.
+/// Tabela criada por scripts/admin/create-visitor-table.ts.
+model SiteVisitor {
+  id        String   @id
+  firstSeen DateTime @default(now())
+  lastSeen  DateTime @default(now())
+  visits    Int      @default(1)
+  country   String?  // código ISO de 2 letras
+  region    String?
+  city      String?
+  site      String   // domínio da 1ª visita
+
+  @@index([country])
+  @@index([lastSeen])
+}

@@ -5,6 +5,7 @@ import CollectiblesMusicBar from "@/components/ui/CollectiblesMusicBar";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { APP_VERSION } from "@/lib/version";
+import VisitorCounter from "@/components/ui/VisitorCounter";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -60,6 +61,7 @@ export default function RootLayout({
         <Analytics />
         <SpeedInsights />
         <footer className="w-full text-center pt-3 pb-28 font-mono text-[10px] text-cyan-900/60 tracking-widest uppercase border-t border-cyan-500/5 select-none">
+          <VisitorCounter />
           <span className="text-cyan-800/50 mr-3">{APP_VERSION}</span>
           <span className="text-cyan-900/40 mr-3">·</span>
           <span className="mr-3">Beta Phase</span>
