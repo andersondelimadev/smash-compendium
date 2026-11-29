@@ -42,7 +42,8 @@ export default function CollectiblesMusicBar() {
   };
 
   // O layout raiz não remonta entre páginas, então a música segue tocando ao navegar.
-  if (pathname.startsWith("/admin")) return null;
+  // Na página de músicas há um player próprio; a trilha ambiente sai para não cobrir nem tocar junto.
+  if (pathname.startsWith("/admin") || pathname === "/music") return null;
 
   return <MusicPlayer {...TRACK} loop collapsed={collapsed} onToggleCollapse={toggle} />;
 }

@@ -81,6 +81,7 @@ public/assets/collectibles/thumbs/STICKER-SSBB-[A-Za-z]*
 public/audio/*.mp3
 public/audio/*.ogg
 public/audio/*.webm
+public/audio/previews/
 data/timestamps/*.csv
 
 # pasta de build para testes (NEXT_DIST_DIR=.next-test)
