@@ -6,6 +6,7 @@ import Image from "next/image";
 
 import FallbackImg from "@/components/ui/FallbackImg";
 import { boxArtLocalUrl } from "@/lib/media-config";
+import { sortChronicle } from "@/lib/chronicle-order";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
@@ -158,63 +159,7 @@ export default async function ChroniclesPage({ searchParams }: Props) {
     where: { consoleName: activeConsole },
   });
 
-  const parseDate = (d: string | null): number => {
-    if (!d || d === "—") return Infinity;
-    const t = new Date(d).getTime();
-    if (!isNaN(t)) return t;
-    const m = d.match(/\d{4}/);
-    return m ? new Date(`${m[0]}-01-01`).getTime() : Infinity;
-  };
-
-  type GameEntry = (typeof games)[0];
-
-  const earliestDate = (g: GameEntry) =>
-    Math.min(parseDate(g.releaseDateNtsc), parseDate(g.releaseDateJp), parseDate(g.releaseDatePal));
-
-  // Separa entradas JP EXCLUSIVE das demais
-  const jpEntries = games.filter(g => g.titleNtsc === "JP EXCLUSIVE" || g.titleNtsc === "PAL EXCLUSIVE");
-  const intlEntries = games.filter(g => g.titleNtsc !== "JP EXCLUSIVE" && g.titleNtsc !== "PAL EXCLUSIVE");
-
-  // Tenta parear cada versão internacional com sua contraparte JP/PAL via titleJpEn
-  const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-  const usedJpIds = new Set<string>();
-  const groups: GameEntry[][] = [];
-
-  for (const intl of intlEntries) {
-    const key = normalize(intl.titleNtsc);
-    const pair = jpEntries.find(jp => {
-      if (usedJpIds.has(jp.id)) return false;
-      const jpKey = normalize(jp.titleJpEn ?? "");
-      return jpKey.length > 3 && (jpKey === key || jpKey.includes(key) || key.includes(jpKey));
-    });
-    if (pair) {
-      usedJpIds.add(pair.id);
-      groups.push([intl, pair]);
-    } else {
-      groups.push([intl]);
-    }
-  }
-
-  // JP/PAL exclusivos sem par internacional ficam como grupo solo
-  for (const jp of jpEntries) {
-    if (!usedJpIds.has(jp.id)) groups.push([jp]);
-  }
-
-  // Dentro de cada grupo: data mais antiga primeiro
-  for (const group of groups) {
-    group.sort((a, b) => earliestDate(a) - earliestDate(b));
-  }
-
-  // Ordena grupos pela data mais antiga do grupo
-  groups.sort((a, b) => {
-    const minA = Math.min(...a.map(earliestDate));
-    const minB = Math.min(...b.map(earliestDate));
-    if (minA !== minB) return minA - minB;
-    return (a[0]?.titleNtsc ?? "").localeCompare(b[0]?.titleNtsc ?? "");
-  });
-
-  const sortedGames = groups.flat();
+  const sortedGames = sortChronicle(games);
 
   const iconPath = CONSOLE_ICONS[activeConsole as string];
 

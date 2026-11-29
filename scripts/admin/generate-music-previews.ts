@@ -9,9 +9,10 @@
  * Depois: reconstruir e reiniciar o site (o `next start` só enxerga arquivos novos de public/ ao reiniciar).
  */
 import { PrismaClient } from "@prisma/client";
+import { fileTitle, titleKey as key } from "../../lib/music-match";
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, extname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
@@ -22,8 +23,6 @@ const SECONDS = 10;
 const db = new PrismaClient();
 
 const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
-/** Os nomes de arquivo trocam . : ? / por "_" — a chave ignora toda pontuação. */
-const key = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9぀-ヿ一-鿿]/g, "");
 
 async function preview(src: string, dest: string) {
   const { stdout } = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src]);
@@ -41,7 +40,7 @@ async function preview(src: string, dest: string) {
 async function main() {
   const index = new Map<string, string[]>();
   for (const f of walk(ROOT).filter(f => /\.(flac|m4a|mp3|ogg|opus|wav)$/i.test(f))) {
-    const k = key(basename(f, extname(f)).replace(/^\d+(-\d+)?[ .\-]+/, ""));
+    const k = key(fileTitle(basename(f)));
     if (k) index.set(k, [...(index.get(k) ?? []), f]);
   }
   const music = await db.music.findMany({ select: { id: true, title: true, franchise: { select: { name: true } } }, orderBy: { id: "asc" } });

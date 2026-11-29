@@ -5,6 +5,7 @@
  *   npx tsx --env-file=.env.local scripts/admin/match-local-music.ts ["E:\\pasta"]
  */
 import { PrismaClient } from "@prisma/client";
+import { fileTitle, titleKey as key } from "../../lib/music-match";
 import { readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, extname, basename, relative } from "node:path";
 
@@ -12,14 +13,12 @@ const ROOT = process.argv[2] ?? "E:\\Music\\Bandai Namco Studios, Sora Ltd_";
 const db = new PrismaClient();
 
 const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
-/** Os nomes de arquivo trocam . : ? / por "_" — a chave ignora toda pontuação. */
-const key = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9぀-ヿ一-鿿]/g, "");
 const noParen = (s: string) => s.replace(/\([^()]*\)/g, "").replace(/\[[^\]]*\]/g, "");
 
 async function main() {
   const files = walk(ROOT).filter(f => /\.(flac|m4a|mp3|ogg|opus|wav)$/i.test(f)).map(f => ({
     path: f, ext: extname(f).toLowerCase(), size: statSync(f).size,
-    title: basename(f, extname(f)).replace(/^\d+(-\d+)?[ .\-]+/, ""),
+    title: fileTitle(basename(f)),
   }));
   const music = await db.music.findMany({ include: { franchise: { select: { name: true } } } });
 

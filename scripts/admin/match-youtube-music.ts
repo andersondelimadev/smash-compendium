@@ -12,13 +12,13 @@
 import { PrismaClient } from "@prisma/client";
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { basename, join } from "node:path";
 import { promisify } from "node:util";
+import { decodeEntities as decode, durationDiff, fileTitle, isSureMatch, titleKey as key, videoTitleKey as core, DURATION_TOLERANCE as TOLERANCE } from "../../lib/music-match";
 
 const KEY = process.env.YOUTUBE_API_KEY;
 const ROOT = "E:\\Music\\Bandai Namco Studios, Sora Ltd_";
 const MAX_SEARCHES = Number(process.argv.find(a => a.startsWith("--searches="))?.split("=")[1] ?? 60);
-const TOLERANCE = 3; // segundos de diferença aceitos
 const CACHE = "scratch/youtube-cache.json";
 const run = promisify(execFile);
 const db = new PrismaClient();
@@ -42,15 +42,6 @@ async function api(path: "search" | "playlistItems" | "videos", params: Record<s
   units += path === "search" ? 100 : 1;
   return (cache[id] = await res.json());
 }
-
-const key = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9぀-ヿ一-鿿]/g, "");
-const decode = (s: string) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
-/** Tira do título do vídeo o que é só rótulo ("Super Smash Bros. Ultimate OST", "[HQ]"...). */
-const core = (t: string) => key(decode(t)
-  .replace(/(super\s+)?smash\s+(bros\.?|brothers)(\s+ultimate)?(\s+(music|ost|soundtrack))*(\s+extended)?/gi, " ")
-  .replace(/\b(ssbu|smash ultimate)(\s+(music|ost|soundtrack))*/gi, " ")
-  .replace(/[\[【(](hq|hd|ost|extended|official|high quality)[\]】)]/gi, " ")
-  .replace(/\b(ost|soundtrack)\s*$/i, " "));
 
 type Video = { id: string; title: string; channel: string };
 const videos = new Map<string, Video>();
@@ -115,7 +106,7 @@ async function main() {
   // durações dos arquivos locais (todas as versões de mesmo título)
   const files = new Map<string, string[]>();
   for (const f of walk(ROOT).filter(f => /\.(flac|m4a|mp3|ogg|opus|wav)$/i.test(f))) {
-    const k = key(basename(f, extname(f)).replace(/^\d+(-\d+)?[ .\-]+/, ""));
+    const k = key(fileTitle(basename(f)));
     files.set(k, [...(files.get(k) ?? []), f]);
   }
   const local = new Map<string, number[]>();
@@ -167,10 +158,10 @@ async function main() {
     const rows = [...exact.map(v => ({ v, e: true })), ...partial.map(v => ({ v, e: false }))].flatMap(({ v, e }) => {
       const d = info.get(v.id);
       if (!d?.ok) return [];
-      const diff = l.length ? Math.min(...l.map(x => Math.abs(x - d.seconds))) : null;
+      const diff = durationDiff(d.seconds, l);
       return [{ e, row: { musicId: m.id, title: m.title, oldId: m.youtubeId, video: v, seconds: d.seconds, diff, why: "" } as Row }];
     }).sort((a, b) => Number(b.e) - Number(a.e) || (a.row.diff ?? 1e9) - (b.row.diff ?? 1e9));
-    const good = rows.find(r => r.e && r.row.diff !== null && r.row.diff <= TOLERANCE);
+    const good = rows.find(r => isSureMatch(r.e, r.row.diff));
     if (good) { sure.push({ ...good.row, why: "título e duração" }); continue; }
     // um vídeo de uma hora é a versão em repetição: não serve
     const best = rows.filter(r => r.row.seconds <= Math.max(600, 3 * Math.max(0, ...l))).sort((a, b) => (a.row.diff ?? 1e9) - (b.row.diff ?? 1e9) || Number(b.e) - Number(a.e))[0];
