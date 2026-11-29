@@ -221,9 +221,9 @@ export default async function ChroniclesPage({ searchParams }: Props) {
   return (
     <main className="min-h-screen bg-vault-bg text-vault-text flex flex-col font-body">
       
-      {/* Header Fixo e Tabs */}
-      <div className="sticky top-0 z-40 bg-vault-bg/95 backdrop-blur-md border-b border-vault-border shadow-xl">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
+      {/* Cabeçalho */}
+      <div className="bg-vault-bg border-b border-vault-border shadow-xl">
+        <div className="max-w-7xl lg:max-w-[96rem] mx-auto px-4 md:px-6 py-4">
           <div className="mb-4">
             <Link href="/" aria-label="Smash Compendium — início" className="hit-area inline-flex items-center gap-2 transition-opacity hover:opacity-80">
               <Zap className="h-4 w-4 text-amber-400" strokeWidth={2.5} />
@@ -232,7 +232,7 @@ export default async function ChroniclesPage({ searchParams }: Props) {
               </span>
             </Link>
           </div>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between">
             <h1 className="text-2xl md:text-3xl font-display font-bold text-slate-100 uppercase tracking-tight">
               Nintendo Chronicle
             </h1>
@@ -240,9 +240,15 @@ export default async function ChroniclesPage({ searchParams }: Props) {
               {sortedGames.length} REGISTROS
             </span>
           </div>
+        </div>
+      </div>
 
-          {/* Abas Scrolláveis */}
-          <div className="flex overflow-x-auto hide-scrollbar gap-2 pb-2">
+      <div className="flex-1 w-full max-w-7xl lg:max-w-[96rem] mx-auto lg:flex">
+        {/* Consoles: barra lateral com rolagem vertical no computador; faixa horizontal no celular */}
+        <nav
+          aria-label="Consoles"
+          className="chronicle-consoles sticky top-0 z-40 flex overflow-x-auto gap-2 px-4 py-2 bg-vault-bg/95 backdrop-blur-md border-b border-vault-border lg:flex-col lg:self-start lg:shrink-0 lg:w-56 lg:h-screen lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain lg:gap-1 lg:pl-4 lg:pr-2 lg:py-4 lg:border-b-0 lg:border-r"
+        >
             {CONSOLE_ORDER.map(cName => {
               const isActive = cName === activeConsole;
               const tabIcon = CONSOLE_ICONS[cName];
@@ -251,7 +257,8 @@ export default async function ChroniclesPage({ searchParams }: Props) {
                 <Link
                   key={cName}
                   href={`/chronicles?console=${encodeURIComponent(cName)}`}
-                  className={`shrink-0 flex flex-col items-center justify-end gap-2 px-4 pt-3 pb-2 text-[11px] uppercase tracking-wider font-medium rounded-t-lg transition-colors border-b-2 ${
+                  aria-current={isActive ? "page" : undefined}
+                  className={`shrink-0 flex flex-col items-center justify-end gap-2 px-4 pt-3 pb-2 lg:px-2 text-center text-[11px] uppercase tracking-wider font-medium rounded-t-lg lg:rounded-lg transition-colors border-b-2 lg:border-b-0 lg:border-l-2 ${
                     isActive
                       ? "bg-vault-surface border-vault-accent text-slate-100"
                       : "bg-transparent border-transparent text-slate-400 hover:text-slate-200 hover:bg-vault-surface/50"
@@ -272,12 +279,10 @@ export default async function ChroniclesPage({ searchParams }: Props) {
                 </Link>
               );
             })}
-          </div>
-        </div>
-      </div>
+        </nav>
 
       {/* Galeria de Jogos */}
-      <div className="flex-1 max-w-7xl mx-auto px-4 md:px-6 py-8 w-full">
+      <div className="flex-1 min-w-0 px-4 md:px-6 py-8 w-full">
         {sortedGames.length === 0 ? (
           <div className="text-center text-vault-muted py-20">Nenhum registro encontrado para este console.</div>
         ) : (
@@ -439,6 +444,7 @@ export default async function ChroniclesPage({ searchParams }: Props) {
             })}
           </div>
         )}
+      </div>
       </div>
 
     </main>

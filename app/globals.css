@@ -20,6 +20,11 @@ body {
 ::-webkit-scrollbar-thumb { background: rgba(64,180,255,0.12); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(64,180,255,0.3); }
 
+/* Menu de consoles do Chronicles: rolagem bem visível (é o único jeito de ver os consoles de baixo) */
+.chronicle-consoles::-webkit-scrollbar { width: 8px; height: 6px; }
+.chronicle-consoles::-webkit-scrollbar-thumb { background: rgba(64,180,255,0.4); border-radius: 4px; }
+.chronicle-consoles::-webkit-scrollbar-thumb:hover { background: rgba(64,180,255,0.65); }
+
 /* ── Melee Retro-Futuristic UI ───────────────────────────────────── */
 
 /* Fighter name — leve halo branco para dramaticidade */
