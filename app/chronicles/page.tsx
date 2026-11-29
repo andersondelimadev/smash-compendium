@@ -42,7 +42,7 @@ const CONSOLE_ICONS: Record<string, string> = {
   "Super Nintendo Entertainment System": "/assets/consoles/snes.svg",
   "Virtual Boy": "/assets/consoles/virtualboy.svg",
   "Nintendo 64": "/assets/consoles/n64.svg",
-  "Game Boy Advance": "/assets/consoles/gba.svg",
+  "Game Boy Advance": "/assets/consoles/gba-letras.svg", // gba.svg tem fundo azul (usado em cor nas páginas de lutador)
   "Nintendo GameCube": "/assets/consoles/gcn.svg",
   "Nintendo DS": "/assets/consoles/ds.svg",
   "Wii": "/assets/consoles/wii.svg",
