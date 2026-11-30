@@ -7,6 +7,7 @@ import Image from "next/image";
 import FallbackImg from "@/components/ui/FallbackImg";
 import { boxArtLocalUrl } from "@/lib/media-config";
 import { sortChronicle } from "@/lib/chronicle-order";
+import { cachedQuery } from "@/lib/cache";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
@@ -63,7 +64,7 @@ interface Props {
 
 export default async function ChroniclesPage({ searchParams }: Props) {
   const searchQuery   = searchParams.q?.trim() || null;
-  const activeConsole = searchParams.console || CONSOLE_ORDER[0];
+  const activeConsole = searchParams.console || CONSOLE_ORDER[0]!;
 
   // ── Search mode: query cross-console ──────────────────────────────────────
   if (searchQuery) {
@@ -154,10 +155,12 @@ export default async function ChroniclesPage({ searchParams }: Props) {
     );
   }
 
-  // Fetch only games for the active console
-  const games = await db.chronicleEntry.findMany({
-    where: { consoleName: activeConsole },
-  });
+  // Só os jogos do console aberto. A página é dinâmica (lê a URL), então o cache fica na consulta: 1 h,
+  // limpo na hora quando o admin salva. Nomes fora das abas não ganham cache (a URL aceita qualquer texto).
+  const loadGames = () => db.chronicleEntry.findMany({ where: { consoleName: activeConsole } });
+  const games = await (CONSOLE_ORDER.includes(activeConsole)
+    ? cachedQuery(["chronicles", activeConsole], loadGames)
+    : loadGames());
 
   const sortedGames = sortChronicle(games);
 
