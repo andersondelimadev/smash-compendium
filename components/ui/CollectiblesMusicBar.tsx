@@ -42,8 +42,14 @@ export default function CollectiblesMusicBar() {
   };
 
   // O layout raiz não remonta entre páginas, então a música segue tocando ao navegar.
-  // Na página de músicas há um player próprio; a trilha ambiente sai para não cobrir nem tocar junto.
-  if (pathname.startsWith("/admin") || pathname === "/music") return null;
+  // Em /music há player próprio; em /chronicles/locadora o player não deve cobrir o HUD nem disputar atenção com a TV.
+  if (
+    pathname.startsWith("/admin") ||
+    pathname === "/music" ||
+    pathname.startsWith("/chronicles/locadora")
+  ) {
+    return null;
+  }
 
   return <MusicPlayer {...TRACK} loop collapsed={collapsed} onToggleCollapse={toggle} />;
 }

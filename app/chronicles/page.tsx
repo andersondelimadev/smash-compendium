@@ -184,9 +184,17 @@ export default async function ChroniclesPage({ searchParams }: Props) {
             <h1 className="text-2xl md:text-3xl font-display font-bold text-slate-100 uppercase tracking-tight">
               Nintendo Chronicle
             </h1>
-            <span className="text-xs font-mono text-vault-muted bg-vault-surface px-2 py-1 rounded">
-              {sortedGames.length} REGISTROS
-            </span>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/chronicles/locadora"
+                className="hit-area inline-flex items-center gap-2 rounded-lg border border-amber-400/60 bg-amber-400/10 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wide text-amber-300 transition-colors hover:bg-amber-400/20"
+              >
+                Locadora 3D <span className="rounded bg-amber-400 px-1 text-[10px] text-slate-950">BETA</span>
+              </Link>
+              <span className="text-xs font-mono text-vault-muted bg-vault-surface px-2 py-1 rounded">
+                {sortedGames.length} REGISTROS
+              </span>
+            </div>
           </div>
         </div>
       </div>
