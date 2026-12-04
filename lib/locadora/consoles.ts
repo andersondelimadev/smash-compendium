@@ -85,10 +85,10 @@ export const CONSOLE_GRUPOS: readonly ConsoleGrupoInfo[] = [
     label: "Nintendo Mesa",
     shortLabel: "Mesa",
     consoles: [
-      "Super Nintendo Entertainment System",
-      "Nintendo 64",
       "Nintendo Entertainment System",
       "Famicom Disk System",
+      "Super Nintendo Entertainment System",
+      "Nintendo 64",
       "Nintendo GameCube",
       "Wii",
       "Wii U",
@@ -102,12 +102,12 @@ export const CONSOLE_GRUPOS: readonly ConsoleGrupoInfo[] = [
     consoles: [
       "Game & Watch",
       "Game Boy",
-      "Game Boy Color",
       "Virtual Boy",
+      "Game Boy Color",
       "Game Boy Advance",
       "Nintendo DS",
-      "Nintendo 3DS",
       "PlayStation Portable",
+      "Nintendo 3DS",
     ],
   },
   {
@@ -117,9 +117,9 @@ export const CONSOLE_GRUPOS: readonly ConsoleGrupoInfo[] = [
     consoles: [
       "PlayStation 1",
       "PlayStation 2",
+      "Xbox 360",
       "PlayStation 3",
       "PlayStation 4",
-      "Xbox 360",
     ],
   },
 ] as const;
