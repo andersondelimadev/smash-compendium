@@ -94,11 +94,11 @@ export default async function CollectiblesPage({ searchParams }: Props) {
     const initialDetail = first ? await getCollectibleDetail(first.id) : null;
 
     return (
-      <main className="min-h-screen bg-vault-bg text-vault-text flex flex-col font-body pb-28">
+      <main className="min-h-screen xl:min-h-0 bg-vault-bg text-vault-text flex flex-col font-body pb-28 xl:pb-0">
         {/* Header */}
         <CollectiblesHeader activeType="TROPHY" activeGame={activeGame} itemCount={trophyList.length} />
         {/* Viewer */}
-        <div className="flex-1 max-w-5xl mx-auto px-4 md:px-6 py-8 w-full">
+        <div className="flex-1 max-w-[1760px] mx-auto px-4 md:px-6 py-8 xl:py-2 w-full">
           <TrophyViewer trophies={trophyList} initialIndex={initialIndex} initialDetail={initialDetail} />
         </div>
       </main>
@@ -285,8 +285,8 @@ function CollectiblesHeader({
 }) {
   return (
     <div className="sticky top-0 z-40 bg-vault-bg/95 backdrop-blur-md border-b border-vault-border shadow-xl">
-      <div className={activeType === "GRID" ? "max-w-[1600px] mx-auto px-4 md:px-6 py-4" : "max-w-5xl mx-auto px-4 md:px-6 py-4"}>
-        <div className="mb-4">
+      <div className={activeType === "GRID" ? "max-w-[1600px] mx-auto px-4 md:px-6 py-4" : activeType === "TROPHY" ? "max-w-[1760px] mx-auto px-4 md:px-6 py-2" : "max-w-5xl mx-auto px-4 md:px-6 py-4"}>
+        <div className={activeType === "TROPHY" ? "mb-4 xl:mb-1" : "mb-4"}>
           <Link href="/" aria-label="Smash Compendium — início" className="hit-area inline-flex items-center gap-2 transition-opacity hover:opacity-80">
             <Zap className="h-4 w-4 text-amber-400" strokeWidth={2.5} />
             <span className="font-black italic tracking-tight text-white text-sm" style={{ letterSpacing: "-0.02em" }}>
@@ -294,7 +294,7 @@ function CollectiblesHeader({
             </span>
           </Link>
         </div>
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-4 xl:mb-2">
           <h1 className="text-2xl md:text-3xl font-display font-bold text-slate-100 uppercase tracking-tight flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-vault-accent/20 flex items-center justify-center text-vault-accent">★</div>
             Coleções

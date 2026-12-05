@@ -60,7 +60,7 @@ export default function RootLayout({
         {/* Métricas reais de visitantes (só enviam dados depois de ativadas no painel da Vercel) */}
         <Analytics />
         <SpeedInsights />
-        <footer className="w-full text-center pt-3 pb-28 font-mono text-[10px] text-cyan-900/60 tracking-widest uppercase border-t border-cyan-500/5 select-none">
+        <footer className="w-full text-center pt-3 pb-28 xl:pt-2 xl:pb-6 font-mono text-[10px] text-cyan-900/60 tracking-widest uppercase border-t border-cyan-500/5 select-none">
           <VisitorCounter />
           <span className="text-cyan-800/50 mr-3">{APP_VERSION}</span>
           <span className="text-cyan-900/40 mr-3">·</span>

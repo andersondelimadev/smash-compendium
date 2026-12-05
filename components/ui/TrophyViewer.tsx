@@ -144,7 +144,7 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
   const num = displayed.orderIndex ? `#${String(displayed.orderIndex).padStart(3, "0")}` : "—";
 
   return (
-    <div className="flex flex-col gap-5 py-2">
+    <div className="flex flex-col gap-5 py-2 xl:gap-3 xl:py-0">
 
       {/* ── Barra de busca ── */}
       <div className="relative w-full max-w-md mx-auto">
@@ -190,14 +190,14 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
       )}
 
       {/* ── Layout principal: lista | troféu | info ── */}
-      <div className="grid grid-cols-1 md:grid-cols-[200px_1fr_280px] gap-3 md:gap-5 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-[200px_1fr_280px] xl:grid-cols-[260px_1fr_460px] gap-3 md:gap-5 items-start">
 
         {/* ── ESQUERDA: sidebar ── */}
         <VirtualList
             count={filtered.length}
             rowHeight={48}
             activeIndex={safeIndex}
-            className="hidden md:block bg-slate-900/40 rounded-xl border border-vault-border/30 p-1.5 max-h-[700px] overflow-y-auto scrollbar-thin scrollbar-thumb-vault-accent/30 scrollbar-track-transparent"
+            className="hidden md:block bg-slate-900/40 rounded-xl border border-vault-border/30 p-1.5 max-h-[700px] xl:max-h-[calc(100vh-540px)] overflow-y-auto scrollbar-thin scrollbar-thumb-vault-accent/30 scrollbar-track-transparent"
             renderRow={(filteredIdx) => {
               const t = filtered[filteredIdx]!;
             const isActive    = filteredIdx === safeIndex;
@@ -278,7 +278,7 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
           <div
             key={safeIndex}
             onClick={isSearchActive ? jumpToFull : undefined}
-            className={`flex flex-col items-center gap-2 ${direction ? `spirit-enter-${direction}` : ""} ${isSearchActive ? "cursor-pointer" : ""}`}
+            className={`flex flex-col items-center gap-2 xl:flex-row xl:flex-wrap xl:justify-center xl:gap-x-4 xl:gap-y-2 ${direction ? `spirit-enter-${direction}` : ""} ${isSearchActive ? "cursor-pointer" : ""}`}
           >
             {/* SSB4 Both: mostra 3DS + WiiU lado a lado */}
             {displayed.smashGameVersion === "SSB4" && displayed.assetRender2Url ? (
@@ -337,7 +337,7 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
               </div>
             ) : (
               /* Single image — Melee, Brawl, SSB4_3DS, SSB4_WIIU, SSB4 sem imagem dupla */
-              <div className="relative w-56 h-56 md:w-64 md:h-64 flex items-center justify-center shrink-0">
+              <div className="relative w-56 h-56 md:w-64 md:h-64 xl:w-40 xl:h-40 flex items-center justify-center shrink-0">
                 {displayed.svgIconUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img loading="lazy" decoding="async"
@@ -382,7 +382,7 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
 
             {/* Vídeo 360 do troféu se existir (WebM) */}
             {displayed.assetRender2Url && displayed.assetRender2Url.endsWith('.webm') && (
-              <div data-video-box className="relative w-full max-w-[360px] md:max-w-[440px] h-auto flex justify-center mt-2 mb-2">
+              <div data-video-box className="relative w-full max-w-[360px] md:max-w-[440px] xl:max-w-[360px] h-auto flex justify-center mt-2 mb-2 xl:my-0">
                 <ClipVideo
                   src={cdnUrl(displayed.assetRender2Url)}
                   autoPlay
@@ -402,7 +402,7 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
 
               // Clipe Wii U (ou vídeo único para jogos sem versão dupla)
               const wiiuClip = displayed.videoStartSec != null && displayed.videoEndSec != null && wiiuSrc ? (
-                <div data-video-box className="relative w-full aspect-video flex justify-center mt-6 rounded-xl overflow-hidden border border-cyan-500/20 shadow-xl bg-black/50">
+                <div data-video-box className="relative w-full xl:max-w-[360px] aspect-video flex justify-center mt-6 rounded-xl overflow-hidden border border-cyan-500/20 shadow-xl bg-black/50">
                   {isSharedSsb4 && <span className="absolute top-2 left-2 z-10 text-xs font-bold bg-black/70 text-yellow-300 px-2 py-0.5 rounded">Wii U</span>}
                   <LocalVideoGif src={wiiuSrc} startSec={displayed.videoStartSec} endSec={displayed.videoEndSec}
                     onError={(v) => { const p = v.closest('[data-video-box]') as HTMLElement; if (p) p.style.display = 'none'; }} />
@@ -411,7 +411,7 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
 
               // Clipe 3DS (só para troféus SSB4 compartilhados com videoStartSec2)
               const ds3Clip = isSharedSsb4 && displayed.videoStartSec2 != null && displayed.videoEndSec2 != null ? (
-                <div data-video-box className="relative w-full aspect-video flex justify-center mt-3 rounded-xl overflow-hidden border border-red-500/20 shadow-xl bg-black/50">
+                <div data-video-box className="relative w-full xl:max-w-[360px] aspect-video flex justify-center mt-3 rounded-xl overflow-hidden border border-red-500/20 shadow-xl bg-black/50">
                   <span className="absolute top-2 left-2 z-10 text-xs font-bold bg-black/70 text-red-300 px-2 py-0.5 rounded">3DS</span>
                   <LocalVideoGif src={ds3Src} startSec={displayed.videoStartSec2} endSec={displayed.videoEndSec2}
                     onError={(v) => { const p = v.closest('[data-video-box]') as HTMLElement; if (p) p.style.display = 'none'; }} />
@@ -423,7 +423,7 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
 
             {/* Melee only: ZoomZike fighter showcase — só exibe se o troféu não tem timestamp próprio */}
             {displayed.smashGameVersion === "SSBM" && displayed.videoStartSec == null && displayed.fighterBioVideoStartSec != null && displayed.fighterBioVideoEndSec != null && (
-              <div data-video-box className="relative w-full aspect-video flex justify-center mt-3 rounded-xl overflow-hidden border border-vault-accent/20 shadow-xl bg-black/50">
+              <div data-video-box className="relative w-full xl:max-w-[360px] aspect-video flex justify-center mt-3 rounded-xl overflow-hidden border border-vault-accent/20 shadow-xl bg-black/50">
                 <LocalVideoGif
                   src={FULL_VIDEOS.SSBM ?? ""}
                   startSec={displayed.fighterBioVideoStartSec}
@@ -434,7 +434,7 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
             )}
 
             {/* Nome + número */}
-            <div className="text-center">
+            <div className="text-center xl:basis-full">
               <p className="text-xl font-bold text-slate-100 leading-tight">
                 {displayed.name}
                 {displayed.smashGameVersion === "SSB4_3DS" && <span className="text-red-500 ml-2 text-lg">(3DS)</span>}
@@ -454,7 +454,7 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
               )}
             </div>
 
-            <RelatedItemsGrid items={displayed.relatedItems} />
+            <div className="w-full xl:basis-full"><RelatedItemsGrid items={displayed.relatedItems} /></div>
           </div>
         </div>
 
@@ -523,6 +523,7 @@ export default function TrophyViewer({ trophies, initialIndex = 0, initialDetail
 
       {detailReady && displayed.franchiseId && (
         <AssociatedCards
+          compact
           currentId={displayed.id}
           name={displayed.name}
           franchiseId={displayed.franchiseId}

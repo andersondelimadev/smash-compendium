@@ -8,6 +8,8 @@ interface AssociatedCardsProps {
   currentId: string;
   name: string;
   franchiseId: string;
+  /** Versão baixa para telas grandes (cabe sem rolar em 1920x1080). */
+  compact?: boolean;
 }
 
 type AssocItem = {
@@ -19,7 +21,7 @@ type AssocItem = {
   href: string;
 };
 
-export default function AssociatedCards({ currentId, name, franchiseId }: AssociatedCardsProps) {
+export default function AssociatedCards({ currentId, name, franchiseId, compact }: AssociatedCardsProps) {
   const [items, setItems] = useState<AssocItem[] | null>(null);
 
   useEffect(() => {
@@ -43,11 +45,11 @@ export default function AssociatedCards({ currentId, name, franchiseId }: Associ
   const baseName = name.replace(/\s*\(.*?\)/g, "").trim();
 
   return (
-    <div className="mt-8 mb-4 border-t border-vault-border/20 pt-6 px-4">
-      <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-800 mb-4 px-2 text-center md:text-left">
+    <div className={`border-t border-vault-border/20 px-4 ${compact ? "mt-8 mb-4 pt-6 xl:mt-2 xl:mb-0 xl:pt-2" : "mt-8 mb-4 pt-6"}`}>
+      <h2 className={`text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-800 mb-4 px-2 ${compact ? "xl:mb-1" : ""} text-center md:text-left`}>
         Associações · {baseName}
       </h2>
-      <div className="flex gap-3 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-2 md:justify-start justify-center">
+      <div className={`flex gap-3 overflow-x-auto pb-4 ${compact ? "xl:pb-0" : ""} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-2 md:justify-start justify-center`}>
         {items.map((item) => (
           <Link
             key={item.id}
