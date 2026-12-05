@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/admin/chronicles",   label: "Chronicles" },
   { href: "/admin/music",        label: "Músicas" },
   { href: "/admin/music-tracks", label: "Faixas" },
+  { href: "/admin/music-review", label: "Revisar vídeos" },
   { href: "/admin/timestamps",   label: "Timestamps" },
   { href: "/admin/create",       label: "Construtor" },
 ];
