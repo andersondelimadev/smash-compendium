@@ -408,7 +408,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
             style={{ background: "linear-gradient(135deg, rgba(120,53,15,0.35) 0%, rgba(88,28,135,0.3) 50%, #060010 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-700/60 to-transparent" />
-            <CardPreview items={collectibleItems} contain tileWidth={150} />
+            <CardPreview items={collectibleItems} tileWidth={160} />
             <div>
               <div className="mb-4 flex items-start gap-3">
                 <Trophy className="h-8 w-8 text-amber-400 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
@@ -430,7 +430,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
             style={{ background: "linear-gradient(135deg, rgba(6,78,59,0.3) 0%, rgba(4,47,35,0.45) 40%, #010d08 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-800/60 to-transparent" />
-            <CardPreview items={gameItems} contain tileWidth={120} />
+            <CardPreview items={gameItems} tileWidth={110} />
             <div>
               <div className="mb-4 flex items-start justify-between">
                 <BookOpen className="h-8 w-8 text-emerald-500 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
@@ -451,7 +451,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
             style={{ background: "linear-gradient(135deg, rgba(109,40,217,0.2) 0%, rgba(67,20,141,0.25) 40%, #060010 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
-            <CardPreview items={seriesItems} contain tileWidth={130} secondsPerItem={2} />
+            <CardPreview items={seriesItems} tileWidth={160} secondsPerItem={2} />
             <div>
               <div className="mb-4 flex items-start justify-between">
                 <Music2 className="h-8 w-8 text-violet-400 group-hover:text-violet-300 transition-colors" strokeWidth={1.5} />
