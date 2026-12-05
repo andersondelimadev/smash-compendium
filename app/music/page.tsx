@@ -14,10 +14,14 @@ export const metadata: Metadata = {
 const PREVIEWS = new Set<string>(previewIds);
 
 export default async function MusicPage() {
-  const raw = await db.music.findMany({
-    orderBy: [{ franchise: { name: "asc" } }, { title: "asc" }],
+  // Ordem do jogo: o id (cuid) cresce com a ordem em que a lista da wiki foi importada
+  // (série por série, faixa por faixa). As duas seções "extras" foram importadas primeiro, mas vão pro fim.
+  const all = await db.music.findMany({
+    orderBy: { id: "asc" },
     include: { franchise: { select: { name: true, svgIconUrl: true } } },
   });
+  const extra = (n: string) => n.startsWith("Tracks not listed") || n.startsWith("Tracks only used");
+  const raw = [...all.filter(m => !extra(m.franchise.name)), ...all.filter(m => extra(m.franchise.name))];
 
   const tracks: MusicTrack[] = raw.map(m => ({
     id:              m.id,
