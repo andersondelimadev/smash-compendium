@@ -165,7 +165,6 @@ export default async function VaultPage({ searchParams }: PageProps) {
   const trophyItems: PreviewItem[] = previews.trophies.map((u) => ({ src: cdnUrl(u), poster: cdnUrl(clipPoster(u) ?? ""), video: true }));
   const mix = (...lists: PreviewItem[][]) => Array.from({ length: Math.max(...lists.map((l) => l.length)) }, (_, i) => lists.map((l) => l[i]).filter(Boolean)).flat() as PreviewItem[];
   const collectibleItems = mix(trophyItems, previews.spirits.map((src) => ({ src })), previews.stickers.map((src) => ({ src })));
-  const heroItems = mix(trophyItems, fighterItems);
   const gameItems: PreviewItem[] = previews.games.map((src) => ({ src }));
   const seriesItems: PreviewItem[] = SERIES_ICONS.map((n) => ({ src: `/assets/series/${n}.png` }));
   const { fighterCount, franchiseCount, gameCount, trophyCount, spiritCount, stickerCount, musicCount, approvedCount } = stats;
@@ -349,7 +348,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
             </div>
           </div>
           <div className="min-w-0">
-            <HeroStrip items={heroItems} />
+            <HeroStrip rows={[fighterItems, trophyItems]} />
           </div>
         </div>
       </section>

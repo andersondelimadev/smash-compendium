@@ -12,10 +12,11 @@ export type PreviewItem = { src: string; poster?: string; video?: boolean };
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function Tile({ item, contain, w }: { item: PreviewItem; contain: boolean; w: number }) {
+function Tile({ item, contain, w }: { item: PreviewItem; contain: boolean; w?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el || !item.video) return;
@@ -23,18 +24,20 @@ function Tile({ item, contain, w }: { item: PreviewItem; contain: boolean; w: nu
     io.observe(el);
     return () => io.disconnect();
   }, [item.video]);
+  if (failed) return null; // arquivo ausente: o item some e a faixa fecha o espaço
   const fit = contain ? "object-contain p-2" : "object-cover";
   const still = item.video ? item.poster : item.src;
   return (
-    <div ref={ref} className="relative h-full shrink-0 overflow-hidden" style={{ width: w }}>
+    <div ref={ref} className={`relative h-full shrink-0 overflow-hidden ${w ? "" : "mr-2 aspect-video bg-black"}`} style={w ? { width: w } : undefined}>
       {still && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={still} alt="" loading="lazy" draggable={false} className={`absolute inset-0 h-full w-full ${fit}`} />
+        <img src={still} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)} className={`absolute inset-0 h-full w-full ${fit}`} />
       )}
       {item.video && inView && !reduced() && (
         <video
           src={item.src}
           muted loop playsInline autoPlay preload="none"
+          onError={() => setFailed(true)}
           onCanPlay={() => setReady(true)}
           className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${fit} ${ready ? "opacity-100" : "opacity-0"}`}
         />
@@ -61,22 +64,25 @@ export function CardPreview({ items, contain = false, tileWidth = 176, secondsPe
   );
 }
 
-/** Faixa grande do topo da Home: ocupa toda a coluna, com as pontas desvanecendo. */
-export function HeroStrip({ items, tileWidth = 220, secondsPerItem = 5 }: { items: PreviewItem[]; tileWidth?: number; secondsPerItem?: number }) {
-  if (items.length === 0) return null;
-  const loop = [...items, ...items];
+/** Topo da Home: duas faixas de vídeos (16:9 inteiros, sem corte), uma andando para cada lado. */
+export function HeroStrip({ rows, secondsPerItem = 6 }: { rows: PreviewItem[][]; secondsPerItem?: number }) {
+  const fade = "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)";
   return (
     <div
-      className="relative h-72 w-full overflow-hidden border border-amber-500/20 bg-slate-900/60 md:h-96"
-      style={{
-        WebkitMaskImage: "linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)",
-        maskImage: "linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)",
-      }}
+      className="flex h-72 w-full flex-col gap-2 overflow-hidden md:h-96"
+      style={{ WebkitMaskImage: fade, maskImage: fade }}
       aria-hidden
     >
-      <div className="flex h-full w-max motion-safe:animate-marquee" style={{ animationDuration: `${items.length * secondsPerItem}s` }}>
-        {loop.map((it, k) => <Tile key={k} item={it} contain={false} w={tileWidth} />)}
-      </div>
+      {rows.map((items, r) => items.length === 0 ? null : (
+        <div key={r} className="relative min-h-0 flex-1 overflow-hidden">
+          <div
+            className="flex h-full w-max motion-safe:animate-marquee"
+            style={{ animationDuration: `${items.length * secondsPerItem}s`, animationDirection: r % 2 ? "reverse" : "normal" }}
+          >
+            {[...items, ...items].map((it, k) => <Tile key={k} item={it} contain />)}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
