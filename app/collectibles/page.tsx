@@ -153,9 +153,16 @@ export default async function CollectiblesPage({ searchParams }: Props) {
     },
   }));
 
+  // Visão geral: troféus do Melee primeiro (na ordem da galeria do Melee), depois o resto na ordem de sempre
+  const ordered = isTypeView ? raw : (() => {
+    const isMelee = (i: (typeof raw)[number]) => i.type === "TROPHY" && i.smashGameVersion === "SSBM";
+    const melee = raw.filter(isMelee).sort((a, b) => (a.posicaoTrofeuMelee ?? 1e9) - (b.posicaoTrofeuMelee ?? 1e9) || a.name.localeCompare(b.name));
+    return [...melee, ...raw.filter((i) => !isMelee(i))];
+  })();
+
   // Deduplicate by orderIndex
   const seenIdx = new Set<number>();
-  const collectibles = raw.filter(item => {
+  const collectibles = ordered.filter(item => {
     if (!item.orderIndex) return true;
     if (seenIdx.has(item.orderIndex)) return false;
     seenIdx.add(item.orderIndex);
