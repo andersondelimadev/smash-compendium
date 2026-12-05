@@ -32,13 +32,13 @@ const config: Config = {
           "0%": { backgroundPosition: "-400px 0" },
           "100%": { backgroundPosition: "400px 0" },
         },
-        eq: {
-          "0%": { transform: "scaleY(0.25)" },
-          "100%": { transform: "scaleY(1)" },
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
         },
       },
       animation: {
-        eq: "eq 1.1s ease-in-out infinite alternate",
+        marquee: "marquee 40s linear infinite",
         "vault-in": "vault-in 0.25s ease-out forwards",
         shimmer: "shimmer 1.4s infinite linear",
       },
