@@ -119,3 +119,20 @@ export function CardPreview(props: PreviewProps) {
     </div>
   );
 }
+
+/** Três prévias lado a lado (cartão "Collectibles": troféus, spirits e stickers ao mesmo tempo). */
+export function CardPreviewTriple({ items }: { items: { label: string; preview: PreviewProps }[] }) {
+  return (
+    <div className="-mx-7 -mt-7 mb-5 grid h-44 grid-cols-3 divide-x divide-white/5 overflow-hidden border-b border-white/5 bg-black/30">
+      {items.map(({ label, preview }) => (
+        <div key={label} className="relative overflow-hidden" aria-hidden>
+          {preview.kind === "video" && <VideoPreview {...preview} />}
+          {preview.kind === "images" && <ImagePreview {...preview} />}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-6 text-center font-mono text-[10px] uppercase tracking-widest text-slate-300">
+            {label}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

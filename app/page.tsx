@@ -20,7 +20,7 @@ import { RandomAssetShowcase } from "@/components/ui/RandomAssetShowcase";
 import { VisitorStat } from "@/components/ui/VisitorCounter";
 import { db } from "@/lib/db";
 import { cachedQuery } from "@/lib/cache";
-import { CardPreview } from "@/components/home/CardPreview";
+import { CardPreview, CardPreviewTriple } from "@/components/home/CardPreview";
 import { cdnUrl, clipPoster, localImageUrl, boxArtLocalUrl } from "@/lib/media-config";
 import type { Fighter, Franchise } from "@prisma/client";
 
@@ -371,7 +371,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
           <span className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-600">Vault Sections</span>
           <span className="h-px flex-1 bg-white/5" />
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
           {/* 01 — Lutadores */}
           <a href="/fighters"
@@ -393,63 +393,29 @@ export default async function VaultPage({ searchParams }: PageProps) {
             </div>
           </a>
 
-          {/* 02 — Troféus */}
-          <a href="/collectibles?type=TROPHY"
-            className="group relative flex flex-col justify-between overflow-hidden border border-white/10 p-7 transition-all duration-300 hover:scale-[1.03] hover:border-amber-900/50 hover:shadow-[0_0_40px_rgba(120,53,15,0.3)]"
-            style={{ background: "linear-gradient(135deg, rgba(120,53,15,0.35) 0%, rgba(69,26,3,0.5) 40%, #0a0500 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
+          {/* 02 — Colecionáveis (Troféus + Spirits + Stickers) */}
+          <a href="/collectibles"
+            className="group relative flex flex-col justify-between overflow-hidden border border-white/10 p-7 transition-all duration-300 hover:scale-[1.02] hover:border-amber-900/50 hover:shadow-[0_0_40px_rgba(120,53,15,0.3)]"
+            style={{ background: "linear-gradient(135deg, rgba(120,53,15,0.35) 0%, rgba(88,28,135,0.3) 50%, #060010 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-700/60 to-transparent" />
-            <CardPreview kind="video" sources={previews.trophies.map(cdnUrl)} posters={previews.trophies.map((c) => cdnUrl(clipPoster(c) ?? ""))} />
+            <CardPreviewTriple items={[
+              { label: "Trophies", preview: { kind: "video", sources: previews.trophies.map(cdnUrl), posters: previews.trophies.map((c) => cdnUrl(clipPoster(c) ?? "")) } },
+              { label: "Spirits", preview: { kind: "images", sources: previews.spirits } },
+              { label: "Stickers", preview: { kind: "images", sources: previews.stickers } },
+            ]} />
             <div>
-              <div className="mb-4 flex items-start justify-between">
+              <div className="mb-4 flex items-start gap-3">
                 <Trophy className="h-8 w-8 text-amber-400 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
-              </div>
-              <h2 className="mb-2 font-black text-2xl uppercase tracking-tight text-white">Trophies</h2>
-              <p className="text-sm leading-relaxed text-slate-500">Gallery of Melee, Brawl, and Smash 4 trophies with high-resolution renders.</p>
-            </div>
-            <div className="mt-8 flex items-center justify-between border-t border-white/5 pt-4">
-              <span className="font-mono text-xs text-slate-600">{trophyCount} items</span>
-              <ChevronRight className="h-4 w-4 text-slate-600 transition-all duration-200 group-hover:translate-x-1 group-hover:text-amber-400" />
-            </div>
-          </a>
-
-          {/* 03 — Spirits */}
-          <a href="/collectibles?type=SPIRIT"
-            className="group relative flex flex-col justify-between overflow-hidden border border-white/10 p-7 transition-all duration-300 hover:scale-[1.03] hover:border-purple-900/50 hover:shadow-[0_0_40px_rgba(88,28,135,0.3)]"
-            style={{ background: "linear-gradient(135deg, rgba(88,28,135,0.35) 0%, rgba(46,16,101,0.5) 40%, #060010 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
-          >
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-purple-700/60 to-transparent" />
-            <CardPreview kind="images" sources={previews.spirits} />
-            <div>
-              <div className="mb-4 flex items-start justify-between">
                 <Sparkles className="h-8 w-8 text-purple-400 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
-              </div>
-              <h2 className="mb-2 font-black text-2xl uppercase tracking-tight text-white">Spirits</h2>
-              <p className="text-sm leading-relaxed text-slate-500">Ultimate&apos;s Spirit Board with rarities, types, and abilities cataloged.</p>
-            </div>
-            <div className="mt-8 flex items-center justify-between border-t border-white/5 pt-4">
-              <span className="font-mono text-xs text-slate-600">{spiritCount} items</span>
-              <ChevronRight className="h-4 w-4 text-slate-600 transition-all duration-200 group-hover:translate-x-1 group-hover:text-purple-400" />
-            </div>
-          </a>
-
-          {/* 04 — Stickers */}
-          <a href="/collectibles?type=STICKER"
-            className="group relative flex flex-col justify-between overflow-hidden border border-white/10 p-7 transition-all duration-300 hover:scale-[1.03] hover:border-sky-900/50 hover:shadow-[0_0_40px_rgba(14,116,144,0.25)]"
-            style={{ background: "linear-gradient(135deg, rgba(12,74,110,0.35) 0%, rgba(7,89,133,0.3) 40%, #010814 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
-          >
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-700/50 to-transparent" />
-            <CardPreview kind="images" sources={previews.stickers} />
-            <div>
-              <div className="mb-4 flex items-start justify-between">
                 <Tag className="h-8 w-8 text-sky-400 transition-transform duration-300 group-hover:-rotate-12" strokeWidth={1.5} />
               </div>
-              <h2 className="mb-2 font-black text-2xl uppercase tracking-tight text-white">Stickers</h2>
-              <p className="text-sm leading-relaxed text-slate-500">Brawl stickers organized by franchise, power, and attack type.</p>
+              <h2 className="mb-2 font-black text-2xl uppercase tracking-tight text-white">Collectibles</h2>
+              <p className="text-sm leading-relaxed text-slate-500">Trophies with high-resolution renders and 3D spins, Ultimate&apos;s Spirit Board, and Brawl stickers by franchise, power and attack type.</p>
             </div>
             <div className="mt-8 flex items-center justify-between border-t border-white/5 pt-4">
-              <span className="font-mono text-xs text-slate-600">{stickerCount} items</span>
-              <ChevronRight className="h-4 w-4 text-slate-600 transition-all duration-200 group-hover:translate-x-1 group-hover:text-sky-400" />
+              <span className="font-mono text-xs text-slate-600">{trophyCount} trophies · {spiritCount} spirits · {stickerCount} stickers</span>
+              <ChevronRight className="h-4 w-4 text-slate-600 transition-all duration-200 group-hover:translate-x-1 group-hover:text-amber-400" />
             </div>
           </a>
 
