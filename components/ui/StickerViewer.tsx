@@ -129,7 +129,7 @@ export default function StickerViewer({ stickers, initialIndex = 0, initialDetai
   const num = displayed.orderIndex ? `#${String(displayed.orderIndex).padStart(3, "0")}` : "—";
 
   return (
-    <div className="flex flex-col gap-5 py-2">
+    <div className="flex flex-col gap-5 py-2 xl:gap-3 xl:py-0">
 
       {/* ── Barra de busca ── */}
       <div className="relative w-full max-w-md mx-auto">
@@ -175,14 +175,15 @@ export default function StickerViewer({ stickers, initialIndex = 0, initialDetai
       )}
 
       {/* ── Layout principal: lista | sticker ── */}
-      <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-3 md:gap-5 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] xl:grid-cols-[260px_1fr] gap-3 md:gap-5 items-start xl:items-stretch xl:h-[calc(100vh-475px)] xl:min-h-[480px] xl:grid-rows-[minmax(0,1fr)]">
 
         {/* ── ESQUERDA: sidebar ── */}
+        <div className="hidden md:block xl:relative">
         <VirtualList
             count={filtered.length}
             rowHeight={48}
             activeIndex={safeIndex}
-            className="hidden md:block bg-slate-900/40 rounded-xl border border-vault-border/30 p-1.5 max-h-[700px] overflow-y-auto scrollbar-thin scrollbar-thumb-vault-accent/30 scrollbar-track-transparent"
+            className="hidden md:block bg-slate-900/40 rounded-xl border border-vault-border/30 p-1.5 max-h-[700px] xl:absolute xl:inset-0 xl:max-h-none overflow-y-auto scrollbar-thin scrollbar-thumb-vault-accent/30 scrollbar-track-transparent"
             renderRow={(filteredIdx) => {
               const s = filtered[filteredIdx]!;
             const isActive = filteredIdx === safeIndex;
@@ -219,9 +220,10 @@ export default function StickerViewer({ stickers, initialIndex = 0, initialDetai
             );
             }}
           />
+        </div>
 
         {/* ── CENTRO: sticker + navegação ── */}
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-3 xl:min-h-0 xl:overflow-y-auto">
 
           {/* Setas de navegação */}
           <div className="flex items-center gap-2 w-full max-w-md">
@@ -255,9 +257,9 @@ export default function StickerViewer({ stickers, initialIndex = 0, initialDetai
           <div
             key={safeIndex}
             onClick={isSearchActive ? jumpToFull : undefined}
-            className={`flex flex-col items-center gap-2 ${direction ? `spirit-enter-${direction}` : ""} ${isSearchActive ? "cursor-pointer" : ""}`}
+            className={`flex flex-col items-center gap-2 xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-6 xl:gap-y-2 xl:w-full ${direction ? `spirit-enter-${direction}` : ""} ${isSearchActive ? "cursor-pointer" : ""}`}
           >
-            <div className="relative w-56 h-56 md:w-64 md:h-64 flex items-center justify-center shrink-0">
+            <div className="relative w-56 h-56 md:w-64 md:h-64 xl:w-72 xl:h-72 xl:col-start-1 xl:row-start-1 xl:justify-self-center flex items-center justify-center shrink-0">
               {displayed.svgIconUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img loading="lazy" decoding="async"
@@ -300,7 +302,7 @@ export default function StickerViewer({ stickers, initialIndex = 0, initialDetai
             </div>
 
             {/* Nome + número */}
-            <div className="text-center">
+            <div className="text-center xl:col-start-1 xl:row-start-2">
               <p className="text-xl font-bold text-slate-100 leading-tight">
                 {displayed.name}
               </p>
@@ -318,11 +320,12 @@ export default function StickerViewer({ stickers, initialIndex = 0, initialDetai
               )}
             </div>
 
+            <div className="contents xl:flex xl:flex-col xl:gap-3 xl:col-start-2 xl:row-start-1 xl:row-span-2 xl:w-full">
             {!detailReady && <Skeleton className="h-24 w-full max-w-md rounded-xl" />}
 
             {/* Descrição */}
             {displayed.descriptionEn && (
-              <div className="w-full max-w-md flex flex-col gap-2">
+              <div className="w-full max-w-md xl:max-w-none flex flex-col gap-2">
                 <div className="flex justify-end">
                   <LangSelector lang={lang} setLang={setLang} />
                 </div>
@@ -368,6 +371,7 @@ export default function StickerViewer({ stickers, initialIndex = 0, initialDetai
             )}
 
             <RelatedItemsGrid items={displayed.relatedItems} />
+            </div>
           </div>
         </div>
 
@@ -375,6 +379,7 @@ export default function StickerViewer({ stickers, initialIndex = 0, initialDetai
 
       {detailReady && displayed.franchiseId && (
         <AssociatedCards
+          compact
           currentId={displayed.id}
           name={displayed.name}
           franchiseId={displayed.franchiseId}

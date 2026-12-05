@@ -114,7 +114,7 @@ export default function SpiritViewer({ spirits, initialIndex = 0, initialDetail 
   const isSearchActive = query.trim().length > 0;
 
   return (
-    <div className="flex flex-col gap-5 py-2">
+    <div className="flex flex-col gap-5 py-2 xl:gap-3 xl:py-0">
 
       {/* ── Barra de busca ── */}
       <div className="relative w-full max-w-md mx-auto">
@@ -159,14 +159,15 @@ export default function SpiritViewer({ spirits, initialIndex = 0, initialDetail 
       ) : (
         <>
           {/* ── Layout principal: lista | art | texto ── */}
-          <div className="grid grid-cols-1 md:grid-cols-[200px_1fr_280px] gap-3 md:gap-5 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-[200px_1fr_280px] xl:grid-cols-[260px_1fr_460px] gap-3 md:gap-5 items-start xl:items-stretch xl:h-[calc(100vh-475px)] xl:min-h-[520px] xl:grid-rows-[minmax(0,1fr)]">
 
             {/* ── ESQUERDA: lista de spirits ── */}
+            <div className="hidden md:block xl:relative">
             <VirtualList
             count={filtered.length}
             rowHeight={48}
             activeIndex={safeIndex}
-            className="hidden md:block bg-slate-900/40 rounded-xl border border-vault-border/30 p-1.5 max-h-[700px] overflow-y-auto scrollbar-thin scrollbar-thumb-vault-accent/30 scrollbar-track-transparent"
+            className="hidden md:block bg-slate-900/40 rounded-xl border border-vault-border/30 p-1.5 max-h-[700px] xl:absolute xl:inset-0 xl:max-h-none overflow-y-auto scrollbar-thin scrollbar-thumb-vault-accent/30 scrollbar-track-transparent"
             renderRow={(filteredIdx) => {
               const spirit = filtered[filteredIdx]!;
                 const isActive    = filteredIdx === safeIndex;
@@ -210,9 +211,10 @@ export default function SpiritViewer({ spirits, initialIndex = 0, initialDetail 
                 );
             }}
           />
+            </div>
 
             {/* ── CENTRO: art + navegação ── */}
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-center gap-3 xl:min-h-0 xl:overflow-y-auto">
 
               {/* Setas de navegação */}
               <div className="flex items-center gap-2 w-full">
@@ -246,9 +248,9 @@ export default function SpiritViewer({ spirits, initialIndex = 0, initialDetail 
               <div
                 key={safeIndex}
                 onClick={isSearchActive ? jumpToFull : undefined}
-                className={`flex flex-col items-center gap-2 ${direction ? `spirit-enter-${direction}` : ""} ${isSearchActive ? "cursor-pointer" : ""}`}
+                className={`flex flex-col items-center gap-2 xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-6 xl:gap-y-2 xl:w-full ${direction ? `spirit-enter-${direction}` : ""} ${isSearchActive ? "cursor-pointer" : ""}`}
               >
-                <div className="relative w-56 h-56 md:w-64 md:h-64 flex items-center justify-center shrink-0">
+                <div className="relative w-56 h-56 md:w-64 md:h-64 xl:w-72 xl:h-72 xl:col-start-1 xl:row-start-1 xl:justify-self-center flex items-center justify-center shrink-0">
                   {current.svgIconUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img loading="lazy" decoding="async"
@@ -291,7 +293,7 @@ export default function SpiritViewer({ spirits, initialIndex = 0, initialDetail 
                 </div>
 
                 {/* Nome + número */}
-                <div className="text-center">
+                <div className="text-center xl:col-start-1 xl:row-start-2">
                   <p className="text-xl font-bold text-slate-100 leading-tight">{current.name}</p>
                   {current.nameJp && (
                     <p className="text-xs text-slate-500 mt-0.5">{current.nameJp}</p>
@@ -309,12 +311,12 @@ export default function SpiritViewer({ spirits, initialIndex = 0, initialDetail 
                   )}
                 </div>
 
-                {detailReady && <RelatedItemsGrid items={current.relatedItems ?? []} />}
+                {detailReady && <div className="w-full xl:col-start-2 xl:row-start-1 xl:row-span-2"><RelatedItemsGrid items={current.relatedItems ?? []} /></div>}
               </div>
             </div>
 
             {/* ── DIREITA: música + texto ── */}
-            <div className="flex flex-col gap-3 pt-1">
+            <div className="flex flex-col gap-3 pt-1 xl:overflow-y-auto xl:min-h-0 xl:pr-1 scrollbar-thin scrollbar-thumb-vault-accent/30 scrollbar-track-transparent">
               {!detailReady ? (
                 <>
                   <Skeleton className="h-16 rounded-xl" />
@@ -407,6 +409,7 @@ export default function SpiritViewer({ spirits, initialIndex = 0, initialDetail 
 
       {current && current.franchiseId && detailReady && (
         <AssociatedCards
+          compact
           currentId={current.id}
           name={current.name}
           franchiseId={current.franchiseId}
