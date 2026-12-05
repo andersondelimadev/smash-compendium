@@ -60,3 +60,23 @@ export function CardPreview({ items, contain = false, tileWidth = 176, secondsPe
     </div>
   );
 }
+
+/** Faixa grande do topo da Home: ocupa toda a coluna, com as pontas desvanecendo. */
+export function HeroStrip({ items, tileWidth = 220, secondsPerItem = 5 }: { items: PreviewItem[]; tileWidth?: number; secondsPerItem?: number }) {
+  if (items.length === 0) return null;
+  const loop = [...items, ...items];
+  return (
+    <div
+      className="relative h-72 w-full overflow-hidden border border-amber-500/20 bg-slate-900/60 md:h-96"
+      style={{
+        WebkitMaskImage: "linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)",
+        maskImage: "linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)",
+      }}
+      aria-hidden
+    >
+      <div className="flex h-full w-max motion-safe:animate-marquee" style={{ animationDuration: `${items.length * secondsPerItem}s` }}>
+        {loop.map((it, k) => <Tile key={k} item={it} contain={false} w={tileWidth} />)}
+      </div>
+    </div>
+  );
+}

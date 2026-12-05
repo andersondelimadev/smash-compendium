@@ -16,11 +16,10 @@ import {
 } from "lucide-react";
 import { Suspense } from "react";
 import { SearchBar } from "@/components/ui/SearchBar";
-import { RandomAssetShowcase } from "@/components/ui/RandomAssetShowcase";
 import { VisitorStat } from "@/components/ui/VisitorCounter";
 import { db } from "@/lib/db";
 import { cachedQuery } from "@/lib/cache";
-import { CardPreview, type PreviewItem } from "@/components/home/CardPreview";
+import { CardPreview, HeroStrip, type PreviewItem } from "@/components/home/CardPreview";
 import { cdnUrl, clipPoster, localImageUrl, boxArtLocalUrl } from "@/lib/media-config";
 import type { Fighter, Franchise } from "@prisma/client";
 
@@ -166,6 +165,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
   const trophyItems: PreviewItem[] = previews.trophies.map((u) => ({ src: cdnUrl(u), poster: cdnUrl(clipPoster(u) ?? ""), video: true }));
   const mix = (...lists: PreviewItem[][]) => Array.from({ length: Math.max(...lists.map((l) => l.length)) }, (_, i) => lists.map((l) => l[i]).filter(Boolean)).flat() as PreviewItem[];
   const collectibleItems = mix(trophyItems, previews.spirits.map((src) => ({ src })), previews.stickers.map((src) => ({ src })));
+  const heroItems = mix(trophyItems, fighterItems);
   const gameItems: PreviewItem[] = previews.games.map((src) => ({ src }));
   const seriesItems: PreviewItem[] = SERIES_ICONS.map((n) => ({ src: `/assets/series/${n}.png` }));
   const { fighterCount, franchiseCount, gameCount, trophyCount, spiritCount, stickerCount, musicCount, approvedCount } = stats;
@@ -348,27 +348,8 @@ export default async function VaultPage({ searchParams }: PageProps) {
               <VisitorStat />
             </div>
           </div>
-          <div className="flex items-center justify-center">
-            <div className="relative flex h-72 w-64 flex-col items-center justify-center md:h-96 md:w-80">
-              <div className="absolute inset-0 rounded-full opacity-20" style={{ background: "radial-gradient(circle, rgba(245,158,11,0.6) 0%, transparent 70%)" }} />
-              <div
-                className="relative flex h-56 w-56 flex-col items-center justify-center border border-amber-500/20 bg-slate-900/60 backdrop-blur-sm md:h-72 md:w-72"
-                style={{
-                  clipPath: "polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px)",
-                  boxShadow: "inset 0 0 40px rgba(245,158,11,0.06), 0 0 60px rgba(245,158,11,0.08)",
-                }}
-              >
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-500/50 to-transparent" />
-                <RandomAssetShowcase assets={showcaseAssets.map(a => ({ name: a.name, url: a.assetRenderUrl }))} />
-                <span className="absolute left-2 top-2 h-4 w-4 border-l border-t border-amber-500/40" />
-                <span className="absolute right-2 top-2 h-4 w-4 border-r border-t border-amber-500/40" />
-                <span className="absolute bottom-2 left-2 h-4 w-4 border-b border-l border-amber-500/40" />
-                <span className="absolute bottom-2 right-2 h-4 w-4 border-b border-r border-amber-500/40" />
-              </div>
-              <div className="mt-0 h-4 w-40 bg-gradient-to-b from-slate-700/60 to-transparent md:w-52" />
-              <div className="h-2 w-28 bg-gradient-to-b from-slate-800/60 to-transparent md:w-36" />
-              <div className="absolute -bottom-4 h-12 w-48 rounded-full opacity-30 blur-xl" style={{ background: "radial-gradient(ellipse, rgba(245,158,11,0.4) 0%, transparent 70%)" }} />
-            </div>
+          <div className="min-w-0">
+            <HeroStrip items={heroItems} />
           </div>
         </div>
       </section>
