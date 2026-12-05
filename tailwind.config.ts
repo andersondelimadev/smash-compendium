@@ -32,8 +32,13 @@ const config: Config = {
           "0%": { backgroundPosition: "-400px 0" },
           "100%": { backgroundPosition: "400px 0" },
         },
+        eq: {
+          "0%": { transform: "scaleY(0.25)" },
+          "100%": { transform: "scaleY(1)" },
+        },
       },
       animation: {
+        eq: "eq 1.1s ease-in-out infinite alternate",
         "vault-in": "vault-in 0.25s ease-out forwards",
         shimmer: "shimmer 1.4s infinite linear",
       },

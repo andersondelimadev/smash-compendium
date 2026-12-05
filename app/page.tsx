@@ -20,6 +20,8 @@ import { RandomAssetShowcase } from "@/components/ui/RandomAssetShowcase";
 import { VisitorStat } from "@/components/ui/VisitorCounter";
 import { db } from "@/lib/db";
 import { cachedQuery } from "@/lib/cache";
+import { CardPreview } from "@/components/home/CardPreview";
+import { cdnUrl, clipPoster, localImageUrl, boxArtLocalUrl } from "@/lib/media-config";
 import type { Fighter, Franchise } from "@prisma/client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -106,7 +108,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
   const query = (q ?? "").trim();
 
   // Queries paralelas ao banco
-  const [stats, searchResults, showcaseAssets] = await Promise.all([
+  const [stats, searchResults, showcaseAssets, previews] = await Promise.all([
     // contagens mudam raramente: 1 h de cache
     cachedQuery(["home-stats"], async () => {
       const [fighterCount, franchiseCount, gameCount, trophyCount, spiritCount, stickerCount, musicCount, approvedCount] = await Promise.all([
@@ -140,7 +142,23 @@ export default async function VaultPage({ searchParams }: PageProps) {
       WHERE type = 'TROPHY' AND "assetRenderUrl" IS NOT NULL
       ORDER BY RANDOM() LIMIT 20
     `, 600),
+    // prévias dos cartões: sorteio guardado por 30 min (poucas linhas, só caminhos)
+    cachedQuery(["home-previews"], async () => {
+      const [trophies, spirits, stickers, games] = await Promise.all([
+        db.$queryRaw<{ u: string }[]>`SELECT "assetRender2Url" AS u FROM "Collectible" WHERE type = 'TROPHY' AND "assetRender2Url" LIKE '%.webm' ORDER BY RANDOM() LIMIT 4`,
+        db.$queryRaw<{ u: string }[]>`SELECT "assetRenderUrl" AS u FROM "Collectible" WHERE type = 'SPIRIT' AND "assetRenderUrl" LIKE '/assets/collectibles/%' ORDER BY RANDOM() LIMIT 6`,
+        db.$queryRaw<{ u: string }[]>`SELECT "assetRenderUrl" AS u FROM "Collectible" WHERE type = 'STICKER' AND "assetRenderUrl" LIKE '/assets/collectibles/%' ORDER BY RANDOM() LIMIT 6`,
+        db.$queryRaw<{ u: string }[]>`SELECT "boxArtUrl" AS u FROM "ChronicleEntry" WHERE "boxArtUrl" LIKE 'http%' ORDER BY RANDOM() LIMIT 6`,
+      ]);
+      return {
+        trophies: trophies.map((r) => r.u),
+        spirits: spirits.map((r) => localImageUrl(r.u, "thumb")),
+        stickers: stickers.map((r) => localImageUrl(r.u, "thumb")),
+        games: games.map((r) => boxArtLocalUrl(r.u, "md")),
+      };
+    }, 1800),
   ]);
+  const fighterClips = ["/assets/media/SSBM/gifs/mario_gameplay1.webm", "/assets/media/SSBM/gifs/drmario_gameplay1.webm"];
   const { fighterCount, franchiseCount, gameCount, trophyCount, spiritCount, stickerCount, musicCount, approvedCount } = stats;
 
   const curationPct = fighterCount > 0 ? Math.round((approvedCount / fighterCount) * 100) : 0;
@@ -361,6 +379,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
             style={{ background: "linear-gradient(135deg, rgba(127,29,29,0.35) 0%, rgba(69,10,10,0.5) 40%, #0a0010 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-700/60 to-transparent" />
+            <CardPreview kind="video" fit="cover" sources={fighterClips.map(cdnUrl)} posters={fighterClips.map((c) => cdnUrl(clipPoster(c) ?? ""))} />
             <div>
               <div className="mb-4 flex items-start justify-between">
                 <Sword className="h-8 w-8 text-red-400 transition-transform duration-300 group-hover:-rotate-12" strokeWidth={1.5} />
@@ -380,6 +399,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
             style={{ background: "linear-gradient(135deg, rgba(120,53,15,0.35) 0%, rgba(69,26,3,0.5) 40%, #0a0500 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-700/60 to-transparent" />
+            <CardPreview kind="video" sources={previews.trophies.map(cdnUrl)} posters={previews.trophies.map((c) => cdnUrl(clipPoster(c) ?? ""))} />
             <div>
               <div className="mb-4 flex items-start justify-between">
                 <Trophy className="h-8 w-8 text-amber-400 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
@@ -399,6 +419,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
             style={{ background: "linear-gradient(135deg, rgba(88,28,135,0.35) 0%, rgba(46,16,101,0.5) 40%, #060010 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-purple-700/60 to-transparent" />
+            <CardPreview kind="images" sources={previews.spirits} />
             <div>
               <div className="mb-4 flex items-start justify-between">
                 <Sparkles className="h-8 w-8 text-purple-400 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
@@ -418,6 +439,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
             style={{ background: "linear-gradient(135deg, rgba(12,74,110,0.35) 0%, rgba(7,89,133,0.3) 40%, #010814 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-700/50 to-transparent" />
+            <CardPreview kind="images" sources={previews.stickers} />
             <div>
               <div className="mb-4 flex items-start justify-between">
                 <Tag className="h-8 w-8 text-sky-400 transition-transform duration-300 group-hover:-rotate-12" strokeWidth={1.5} />
@@ -437,6 +459,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
             style={{ background: "linear-gradient(135deg, rgba(6,78,59,0.3) 0%, rgba(4,47,35,0.45) 40%, #010d08 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-800/60 to-transparent" />
+            <CardPreview kind="images" sources={previews.games} />
             <div>
               <div className="mb-4 flex items-start justify-between">
                 <BookOpen className="h-8 w-8 text-emerald-500 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
@@ -457,6 +480,7 @@ export default async function VaultPage({ searchParams }: PageProps) {
             style={{ background: "linear-gradient(135deg, rgba(109,40,217,0.2) 0%, rgba(67,20,141,0.25) 40%, #060010 100%)", clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)" }}
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+            <CardPreview kind="bars" />
             <div>
               <div className="mb-4 flex items-start justify-between">
                 <Music2 className="h-8 w-8 text-violet-400 group-hover:text-violet-300 transition-colors" strokeWidth={1.5} />
